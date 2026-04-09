@@ -1,0 +1,98 @@
+/* Auth Pages — Cricket GenZ Style */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+    position: relative;
+    overflow: hidden;
+    background: var(--gradient-bg);
+}
+
+.auth-bg-decoration {
+    position: absolute;
+    width: 450px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(74, 222, 128, 0.12), transparent 70%);
+    top: -120px;
+    right: -120px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: float 8s ease-in-out infinite;
+}
+
+.auth-bg-decoration::after {
+    content: '';
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.08), transparent 70%);
+    bottom: -250px;
+    left: -250px;
+    border-radius: 50%;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+}
+
+.auth-logo {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: var(--space-sm);
+    animation: bounceIn 0.6s ease;
+}
+
+.auth-title {
+    font-size: var(--font-4xl);
+    font-weight: 900;
+    letter-spacing: -1px;
+    font-family: var(--font-heading);
+}
+
+.auth-subtitle {
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+    margin-top: var(--space-xs);
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.auth-form-title {
+    font-size: var(--font-xl);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-heading);
+}
+
+.auth-error {
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.2);
+    color: var(--accent-red);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    font-size: var(--font-sm);
+    text-align: center;
+}
+
+.auth-switch {
+    text-align: center;
+    font-size: var(--font-sm);
+    color: var(--text-muted);
+}
+
+.auth-switch a {
+    font-weight: 700;
+}

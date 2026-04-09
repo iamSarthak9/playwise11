@@ -1,0 +1,76 @@
+/* My Teams Styles */
+.teams-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.team-card {
+    cursor: default;
+}
+
+.tc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-md);
+}
+
+.tc-match {
+    font-weight: 700;
+    font-size: var(--font-md);
+    display: block;
+}
+
+.tc-date {
+    font-size: var(--font-xs);
+    color: var(--text-muted);
+}
+
+.tc-captains {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-sm);
+}
+
+.tc-player {
+    padding: 4px 10px;
+    background: var(--bg-glass);
+    border-radius: var(--radius-full);
+    font-size: var(--font-xs);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.tc-player.is-cap {
+    border-color: var(--accent-tertiary);
+    color: var(--accent-tertiary);
+    background: rgba(250, 204, 21, 0.08);
+}
+
+.tc-player.is-vc {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    background: rgba(74, 222, 128, 0.08);
+}
+
+.tc-thoughts {
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-glass);
+    border-radius: var(--radius-md);
+    margin-top: var(--space-sm);
+}
+
+.tc-thoughts-label {
+    font-size: var(--font-xs);
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 2px;
+}
+
+.tc-thoughts-text {
+    font-size: var(--font-sm);
+    color: var(--text-secondary);
+    font-style: italic;
+}
