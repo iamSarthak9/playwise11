@@ -12,6 +12,9 @@ export const cricketPlayers = {
             p('mi6', 'Tim David', 'BAT', 'MI', 8, { avg: 24.6, sr: 158.3, recentForm: 'Medium', matches: 20 }),
             p('mi7', 'Jasprit Bumrah', 'BOWL', 'MI', 10, { wickets: 32, econ: 6.8, recentForm: 'High', matches: 45 }),
             p('mi8', 'Piyush Chawla', 'BOWL', 'MI', 7.5, { wickets: 18, econ: 7.9, recentForm: 'Low', matches: 22 }),
+            p('mi9', 'Gerald Coetzee', 'BOWL', 'MI', 8.5, { wickets: 14, econ: 8.2, recentForm: 'High', matches: 12 }),
+            p('mi10', 'Naman Dhir', 'ALL', 'MI', 7, { avg: 22.1, sr: 140.5, recentForm: 'Medium', matches: 10 }),
+            p('mi11', 'Akash Madhwal', 'BOWL', 'MI', 8, { wickets: 11, econ: 8.5, recentForm: 'Medium', matches: 15 }),
         ],
         team2: [
             p('csk1', 'Ruturaj Gaikwad', 'BAT', 'CSK', 9.5, { avg: 37.2, sr: 128.4, recentForm: 'High', matches: 40 }),
@@ -22,6 +25,9 @@ export const cricketPlayers = {
             p('csk6', 'Matheesha Pathirana', 'BOWL', 'CSK', 8.5, { wickets: 20, econ: 7.2, recentForm: 'High', matches: 18 }),
             p('csk7', 'Deepak Chahar', 'BOWL', 'CSK', 8, { wickets: 16, econ: 7.5, recentForm: 'Medium', matches: 25 }),
             p('csk8', 'Tushar Deshpande', 'BOWL', 'CSK', 7, { wickets: 12, econ: 8.8, recentForm: 'Low', matches: 15 }),
+            p('csk9', 'Maheesh Theekshana', 'BOWL', 'CSK', 8.5, { wickets: 15, econ: 7.1, recentForm: 'Medium', matches: 22 }),
+            p('csk10', 'Ajinkya Rahane', 'BAT', 'CSK', 8, { avg: 28.5, sr: 132.4, recentForm: 'Medium', matches: 45 }),
+            p('csk11', 'Daryl Mitchell', 'ALL', 'CSK', 9, { avg: 31.2, sr: 128.5, wickets: 4, recentForm: 'High', matches: 20 }),
         ]
     },
     c2: {
@@ -32,6 +38,11 @@ export const cricketPlayers = {
             p('rcb4', 'Dinesh Karthik', 'WK', 'RCB', 8, { avg: 22.3, sr: 148.5, recentForm: 'Medium', matches: 40 }),
             p('rcb5', 'Mohammed Siraj', 'BOWL', 'RCB', 9, { wickets: 28, econ: 7.8, recentForm: 'High', matches: 35 }),
             p('rcb6', 'Wanindu Hasaranga', 'ALL', 'RCB', 8.5, { avg: 15.2, sr: 120, wickets: 24, recentForm: 'High', matches: 28 }),
+            p('rcb7', 'Rajat Patidar', 'BAT', 'RCB', 8.5, { avg: 30.5, sr: 135.2, recentForm: 'High', matches: 20 }),
+            p('rcb8', 'Cameron Green', 'ALL', 'RCB', 9, { avg: 28.4, sr: 142.1, wickets: 10, recentForm: 'Medium', matches: 25 }),
+            p('rcb9', 'Anuj Rawat', 'WK', 'RCB', 7.5, { avg: 21.2, sr: 128.5, recentForm: 'Medium', matches: 15 }),
+            p('rcb10', 'Yash Dayal', 'BOWL', 'RCB', 8, { wickets: 12, econ: 8.6, recentForm: 'Medium', matches: 12 }),
+            p('rcb11', 'Lockie Ferguson', 'BOWL', 'RCB', 8.5, { wickets: 18, econ: 8.2, recentForm: 'High', matches: 22 }),
         ],
         team2: [
             p('kkr1', 'Shreyas Iyer', 'BAT', 'KKR', 9.5, { avg: 32.5, sr: 126.8, recentForm: 'High', matches: 38 }),
@@ -40,6 +51,11 @@ export const cricketPlayers = {
             p('kkr4', 'Sunil Narine', 'ALL', 'KKR', 9, { avg: 18.5, sr: 160.2, wickets: 30, recentForm: 'High', matches: 50 }),
             p('kkr5', 'Phil Salt', 'WK', 'KKR', 9, { avg: 30.2, sr: 152.6, recentForm: 'High', matches: 18 }),
             p('kkr6', 'Varun Chakravarthy', 'BOWL', 'KKR', 8.5, { wickets: 22, econ: 6.9, recentForm: 'High', matches: 30 }),
+            p('kkr7', 'Rinku Singh', 'BAT', 'KKR', 9, { avg: 35.8, sr: 148.5, recentForm: 'High', matches: 25 }),
+            p('kkr8', 'Mitchell Starc', 'BOWL', 'KKR', 10, { wickets: 25, econ: 8.1, recentForm: 'Medium', matches: 40 }),
+            p('kkr9', 'Harshit Rana', 'BOWL', 'KKR', 7.5, { wickets: 14, econ: 8.4, recentForm: 'High', matches: 12 }),
+            p('kkr10', 'Angkrish Raghuvanshi', 'BAT', 'KKR', 7, { avg: 25.4, sr: 138.2, recentForm: 'Medium', matches: 8 }),
+            p('kkr11', 'Ramandeep Singh', 'ALL', 'KKR', 7.5, { avg: 20.8, sr: 145.4, recentForm: 'Medium', matches: 10 }),
         ]
     },
     c3: {
@@ -50,6 +66,11 @@ export const cricketPlayers = {
             p('rr4', 'Shimron Hetmyer', 'BAT', 'RR', 8, { avg: 25.2, sr: 155.3, recentForm: 'Medium', matches: 22 }),
             p('rr5', 'R Ashwin', 'ALL', 'RR', 8.5, { avg: 15.8, sr: 110.2, wickets: 20, recentForm: 'Medium', matches: 35 }),
             p('rr6', 'Trent Boult', 'BOWL', 'RR', 9, { wickets: 26, econ: 7.5, recentForm: 'High', matches: 35 }),
+            p('rr7', 'Yuzvendra Chahal', 'BOWL', 'RR', 9.5, { wickets: 35, econ: 7.2, recentForm: 'High', matches: 50 }),
+            p('rr8', 'Riyan Parag', 'BAT', 'RR', 8.5, { avg: 38.2, sr: 142.4, recentForm: 'High', matches: 30 }),
+            p('rr9', 'Dhruv Jurel', 'WK', 'RR', 8, { avg: 26.5, sr: 135.8, recentForm: 'Medium', matches: 20 }),
+            p('rr10', 'Avesh Khan', 'BOWL', 'RR', 8, { wickets: 18, econ: 8.4, recentForm: 'Medium', matches: 25 }),
+            p('rr11', 'Sandeep Sharma', 'BOWL', 'RR', 8.5, { wickets: 22, econ: 7.8, recentForm: 'High', matches: 35 }),
         ],
         team2: [
             p('dc1', 'David Warner', 'BAT', 'DC', 9.5, { avg: 34.2, sr: 140.8, recentForm: 'Medium', matches: 50 }),
@@ -58,6 +79,11 @@ export const cricketPlayers = {
             p('dc4', 'Kuldeep Yadav', 'BOWL', 'DC', 9, { wickets: 25, econ: 7.4, recentForm: 'High', matches: 28 }),
             p('dc5', 'Anrich Nortje', 'BOWL', 'DC', 8.5, { wickets: 18, econ: 7.8, recentForm: 'Medium', matches: 22 }),
             p('dc6', 'Mitchell Marsh', 'ALL', 'DC', 9, { avg: 28.8, sr: 135.6, wickets: 8, recentForm: 'Medium', matches: 20 }),
+            p('dc7', 'Tristan Stubbs', 'BAT', 'DC', 8.5, { avg: 34.2, sr: 152.1, recentForm: 'High', matches: 15 }),
+            p('dc8', 'Khaleel Ahmed', 'BOWL', 'DC', 8.5, { wickets: 20, econ: 8.2, recentForm: 'Medium', matches: 30 }),
+            p('dc9', 'Ishant Sharma', 'BOWL', 'DC', 7.5, { wickets: 12, econ: 8.1, recentForm: 'Low', matches: 25 }),
+            p('dc10', 'Prithvi Shaw', 'BAT', 'DC', 8, { avg: 24.5, sr: 138.2, recentForm: 'Low', matches: 35 }),
+            p('dc11', 'Abhishek Porel', 'WK', 'DC', 7.5, { avg: 21.8, sr: 130.4, recentForm: 'Medium', matches: 12 }),
         ]
     }
 };

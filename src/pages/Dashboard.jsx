@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { getMatchesBySport } from '../data/matches';
+import { fetchCricketMatches, fetchFootballMatches } from '../services/dataFetcher';
 import './Dashboard.css';
 
 export default function Dashboard() {
@@ -8,13 +9,48 @@ export default function Dashboard() {
         const user = JSON.parse(localStorage.getItem('fxi_current_user') || '{}');
         return user.favoriteSport || 'cricket';
     });
+    const [matches, setMatches] = useState([]);
+    const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
-    const matches = getMatchesBySport(sport);
     const user = JSON.parse(localStorage.getItem('fxi_current_user') || '{}');
 
     useEffect(() => {
-        if (!user.id) navigate('/login');
-    }, [user.id, navigate]);
+        if (!user.id) {
+            navigate('/login');
+            return;
+        }
+
+        async function loadMatches() {
+            setLoading(true);
+            let data = [];
+            try {
+                if (sport === 'cricket') {
+                    data = await fetchCricketMatches();
+                } else {
+                    data = await fetchFootballMatches();
+                }
+
+                // If API returns nothing, fallback to local mock data
+                if (!data || data.length === 0) {
+                    console.log(`Falling back to mock data for ${sport}`);
+                    data = getMatchesBySport(sport).map(m => ({
+                        ...m,
+                        teamHome: m.team1.short,
+                        teamAway: m.team2.short,
+                        time: m.date,
+                        isMock: true
+                    }));
+                }
+                setMatches(data);
+            } catch (err) {
+                console.error("Failed to load matches:", err);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        loadMatches();
+    }, [sport, user.id, navigate]);
 
     const savedTeams = JSON.parse(localStorage.getItem('fxi_saved_teams') || '[]');
     const contests = JSON.parse(localStorage.getItem('fxi_contests') || '[]');
@@ -37,6 +73,15 @@ export default function Dashboard() {
         if (hours > 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
         return `${hours}h ${mins}m`;
     };
+
+    if (loading) {
+        return (
+            <div className="page dashboard-loading">
+                <div className="loader"></div>
+                <p>Fetching real-time data from {sport === 'cricket' ? 'CricAPI' : 'Football-API'}...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="page">
@@ -75,54 +120,68 @@ export default function Dashboard() {
                 </div>
                 <div className="stat-card glass-card">
                     <span className="stat-icon">🔥</span>
-                    <span className="stat-value">{savedTeams.length > 0 ? Math.round(Math.random() * 30 + 50) : 0}%</span>
-                    <span className="stat-label">Win Rate</span>
+                    <span className="stat-value">{matches.length > 0 ? (sport === 'cricket' ? 'High' : 'Active') : '0'}</span>
+                    <span className="stat-label">ML Sensitivity</span>
                 </div>
             </div>
 
             {/* Upcoming Matches */}
             <h2 className="section-title" style={{ marginTop: 'var(--space-xl)' }}>
-                🗓️ Upcoming Matches
+                🗓️ {sport === 'cricket' ? 'Live Cricket' : 'Top Football Matches'}
             </h2>
 
             <div className="matches-list stagger-children">
-                {matches.map((match, i) => (
-                    <div
-                        key={match.id}
-                        className="match-card glass-card animate-fade-in-up"
-                        onClick={() => navigate(`/match/${match.id}`)}
-                    >
-                        <div className="match-type-badge">
-                            <span className="badge badge-cyan">{match.matchType}</span>
-                            <span className="match-countdown">{getTimeUntil(match.date)}</span>
-                        </div>
-
-                        <div className="match-teams">
-                            <div className="match-team">
-                                <span className="team-logo" style={{ background: match.team1.color + '20' }}>{match.team1.logo}</span>
-                                <span className="team-name">{match.team1.short}</span>
-                            </div>
-                            <div className="match-vs">
-                                <span className="vs-text">VS</span>
-                                <span className="match-time">{formatTime(match.date)}</span>
-                                <span className="match-date">{formatDate(match.date)}</span>
-                            </div>
-                            <div className="match-team">
-                                <span className="team-logo" style={{ background: match.team2.color + '20' }}>{match.team2.logo}</span>
-                                <span className="team-name">{match.team2.short}</span>
-                            </div>
-                        </div>
-
-                        <div className="match-meta">
-                            <span>📍 {match.venue}</span>
-                        </div>
-
-                        <div className="match-conditions">
-                            <span className="badge badge-green">🏟️ {match.pitch}</span>
-                            <span className="badge badge-amber">🌤️ {match.weather}</span>
-                        </div>
+                {matches.length === 0 ? (
+                    <div className="empty-state glass-card">
+                        <p>No matches found at the moment. Check back later!</p>
                     </div>
-                ))}
+                ) : (
+                    matches.map((match, i) => (
+                        <div
+                            key={match.id}
+                            className="match-card glass-card animate-fade-in-up"
+                            onClick={() => navigate(`/match/${match.id}`)}
+                        >
+                            <div className="match-type-badge">
+                                <span className={`badge ${match.isMock ? 'badge-amber' : 'badge-cyan'}`}>
+                                    {match.isMock ? 'SIMULATED' : 'REAL TIME'}
+                                </span>
+                                <span className="match-countdown">{getTimeUntil(match.time)}</span>
+                            </div>
+
+                            <div className="match-teams">
+                                <div className="match-team">
+                                    <span className="team-logo" style={{ background: 'rgba(74, 222, 128, 0.1)' }}>
+                                        {match.teamHome?.charAt(0) || 'T'}
+                                    </span>
+                                    <span className="team-name">{match.teamHome}</span>
+                                </div>
+                                <div className="match-vs">
+                                    <span className="vs-text">VS</span>
+                                    <span className="match-time">{formatTime(match.time)}</span>
+                                    <span className="match-date">{formatDate(match.time)}</span>
+                                </div>
+                                <div className="match-team">
+                                    <span className="team-logo" style={{ background: 'rgba(251, 146, 60, 0.1)' }}>
+                                        {match.teamAway?.charAt(0) || 'T'}
+                                    </span>
+                                    <span className="team-name">{match.teamAway}</span>
+                                </div>
+                            </div>
+
+                            <div className="match-meta">
+                                <span>📍 {match.venue || 'Global Stadium'}</span>
+                                {match.league && <span className="badge badge-purple" style={{ marginLeft: '8px' }}>{match.league}</span>}
+                            </div>
+
+                            {!match.isMock && (
+                                <div className="match-ai-status">
+                                    <span className="ai-status-text">⚡ ML Analysis Active</span>
+                                </div>
+                            )}
+                        </div>
+                    ))
+                )}
             </div>
         </div>
     );

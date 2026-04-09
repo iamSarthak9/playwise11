@@ -7,49 +7,36 @@
 
 /* ---- CSS Variables / Tokens ---- */
 :root {
-  /* Backgrounds — warm dark, not cold */
-  --bg-primary: #0f1119;
-  --bg-secondary: #181b25;
-  --bg-card: rgba(24, 27, 37, 0.75);
-  --bg-glass: rgba(255, 255, 255, 0.04);
-  --bg-glass-hover: rgba(255, 255, 255, 0.07);
-  --bg-glass-active: rgba(255, 255, 255, 0.10);
+  /* Light Theme — Default (GenZ, Fresh, Clean) */
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-glass: rgba(255, 255, 255, 0.4);
+  --bg-glass-hover: rgba(255, 255, 255, 0.6);
+  --bg-glass-active: rgba(255, 255, 255, 0.8);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --text-accent: #16a34a;
+
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border-glow: rgba(74, 222, 128, 0.3);
+  --shadow-glow: 0 8px 32px rgba(74, 222, 128, 0.2);
 
   /* 🏏 Cricket-inspired palette — warm greens, sunset orange, golden */
-  --accent-primary: #4ade80;
-  /* cricket green */
-  --accent-secondary: #fb923c;
-  /* sunset orange */
-  --accent-tertiary: #facc15;
-  /* golden yellow */
-  --accent-pink: #f472b6;
-  /* GenZ pink */
-  --accent-blue: #60a5fa;
-  /* sky blue */
-  --accent-red: #f87171;
-  /* warm red */
-  --accent-lime: #a3e635;
-  /* lime punch */
+  --accent-primary: #22c55e;
+  --accent-secondary: #f97316;
+  --accent-tertiary: #eab308;
+  --accent-pink: #ec4899;
+  --accent-blue: #3b82f6;
+  --accent-red: #ef4444;
 
-  --gradient-primary: linear-gradient(135deg, #4ade80 0%, #facc15 100%);
-  --gradient-secondary: linear-gradient(135deg, #fb923c 0%, #f472b6 100%);
-  --gradient-warm: linear-gradient(135deg, #facc15 0%, #fb923c 100%);
-  --gradient-fresh: linear-gradient(135deg, #4ade80 0%, #60a5fa 100%);
-  --gradient-fire: linear-gradient(135deg, #f87171 0%, #fb923c 50%, #facc15 100%);
-  --gradient-bg: linear-gradient(160deg, #0f1119 0%, #1a1625 40%, #151a12 100%);
+  --gradient-bg: linear-gradient(160deg, #f8fafc 0%, #f1f5f9 100%);
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --text-accent: #4ade80;
-
-  --border-color: rgba(255, 255, 255, 0.06);
-  --border-glow: rgba(74, 222, 128, 0.25);
-
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 24px rgba(74, 222, 128, 0.12);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
   --shadow-glow-warm: 0 0 24px rgba(251, 146, 60, 0.12);
 
   /* Spacing */
@@ -94,7 +81,36 @@
   --navbar-height: 64px;
   --bottom-nav-height: 72px;
   --max-width: 1200px;
-  --content-padding: var(--space-md);
+  --gradient-bg: linear-gradient(160deg, #f8fafc 0%, #f1f5f9 100%);
+  --gradient-primary: linear-gradient(135deg, #22c55e 0%, #eab308 100%);
+  --gradient-secondary: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+}
+
+[data-theme='dark'] {
+  /* Dark Theme — Sleek & Premium */
+  --bg-primary: #0f1119;
+  --bg-secondary: #181b25;
+  --bg-card: rgba(24, 27, 37, 0.75);
+  --bg-glass: rgba(255, 255, 255, 0.04);
+  --bg-glass-hover: rgba(255, 255, 255, 0.07);
+  --bg-glass-active: rgba(255, 255, 255, 0.10);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-accent: #4ade80;
+
+  --border-color: rgba(255, 255, 255, 0.06);
+  --border-glow: rgba(74, 222, 128, 0.25);
+  --shadow-glow: 0 0 24px rgba(74, 222, 128, 0.12);
+
+  --accent-primary: #4ade80;
+  --accent-secondary: #fb923c;
+  --accent-tertiary: #facc15;
+
+  --gradient-bg: linear-gradient(160deg, #0f1119 0%, #1a1625 40%, #151a12 100%);
+  --gradient-primary: linear-gradient(135deg, #4ade80 0%, #facc15 100%);
+  --gradient-secondary: linear-gradient(135deg, #fb923c 0%, #f472b6 100%);
 }
 
 /* ---- Reset & Base ---- */

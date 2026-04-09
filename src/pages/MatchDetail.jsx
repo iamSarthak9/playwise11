@@ -3,6 +3,7 @@ import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { getMatchById } from '../data/matches';
 import { getPlayersForMatch, getPlayersByTeam } from '../data/players';
 import { generateTeam } from '../utils/aiEngine';
+import { fetchCricketSquads } from '../services/dataFetcher';
 import './MatchDetail.css';
 
 export default function MatchDetail() {
@@ -13,15 +14,26 @@ export default function MatchDetail() {
     const allPlayers = getPlayersForMatch(id);
     const playersByTeam = getPlayersByTeam(id);
 
-    const [phase, setPhase] = useState('thoughts'); // thoughts | team
+    const [phase, setPhase] = useState('thoughts'); // thoughts | team | manual
     const [thoughts, setThoughts] = useState({ text: '', selectedPlayers: [], confidence: 50, pitchRead: '', tossExpect: '', weatherFeel: '' });
     const [generatedData, setGeneratedData] = useState(null);
     const [captain, setCaptain] = useState(null);
     const [viceCaptain, setViceCaptain] = useState(null);
     const [lockedPlayers, setLockedPlayers] = useState([]);
     const [isGenerating, setIsGenerating] = useState(false);
+    const [squad, setSquad] = useState(null);
+    const [manualSelection, setManualSelection] = useState([]);
 
-    useEffect(() => { setCurrentMatchId(id); return () => setCurrentMatchId(null); }, [id, setCurrentMatchId]);
+    useEffect(() => {
+        setCurrentMatchId(id);
+        // Fetch real-time squads if applicable
+        if (id.startsWith('c')) {
+            fetchCricketSquads(id).then(data => {
+                if (data && data.length > 0) setSquad(data);
+            });
+        }
+        return () => setCurrentMatchId(null);
+    }, [id, setCurrentMatchId]);
 
     if (!match) return <div className="page"><h1>Match not found</h1></div>;
 
@@ -32,6 +44,15 @@ export default function MatchDetail() {
                 ? prev.selectedPlayers.filter(p => p !== pid)
                 : [...prev.selectedPlayers, pid]
         }));
+    };
+
+    const toggleManualPlayer = (player) => {
+        setManualSelection(prev => {
+            const isSelected = prev.find(p => p.id === player.id);
+            if (isSelected) return prev.filter(p => p.id !== player.id);
+            if (prev.length >= 11) return prev; // Fantasy limit
+            return [...prev, player];
+        });
     };
 
     const handleGenerate = () => {
@@ -46,6 +67,27 @@ export default function MatchDetail() {
         }, 1500);
     };
 
+    const saveTeam = (type = 'AI') => {
+        const teamToSave = type === 'AI' ? generatedData?.team : manualSelection;
+        if (!teamToSave || teamToSave.length === 0) return;
+
+        const teams = JSON.parse(localStorage.getItem('fxi_saved_teams') || '[]');
+        teams.push({
+            id: Date.now().toString(),
+            matchId: id,
+            sport: match.sport,
+            team: teamToSave,
+            captain,
+            viceCaptain,
+            type: type, // 'AI' or 'Manual'
+            thoughts: type === 'AI' ? thoughts : null,
+            createdAt: new Date().toISOString(),
+            matchLabel: `${match.team1.short} vs ${match.team2.short}`
+        });
+        localStorage.setItem('fxi_saved_teams', JSON.stringify(teams));
+        navigate('/my-teams');
+    };
+
     const toggleLock = (pid) => {
         setLockedPlayers(prev => prev.includes(pid) ? prev.filter(p => p !== pid) : [...prev, pid]);
     };
@@ -57,19 +99,6 @@ export default function MatchDetail() {
             const newBench = prev.bench.map(p => p.id === benchPlayer.id ? teamPlayer : p);
             return { ...prev, team: newTeam, bench: newBench };
         });
-    };
-
-    const saveTeam = () => {
-        if (!generatedData) return;
-        const teams = JSON.parse(localStorage.getItem('fxi_saved_teams') || '[]');
-        teams.push({
-            id: Date.now().toString(), matchId: id, sport: match.sport,
-            team: generatedData.team, captain, viceCaptain,
-            thoughts, createdAt: new Date().toISOString(),
-            matchLabel: `${match.team1.short} vs ${match.team2.short}`
-        });
-        localStorage.setItem('fxi_saved_teams', JSON.stringify(teams));
-        navigate('/my-teams');
     };
 
     const getTagClass = (color) => `badge badge-${color}`;
@@ -104,9 +133,17 @@ export default function MatchDetail() {
             <div className="phase-toggle animate-fade-in-up" style={{ animationDelay: '100ms' }}>
                 <div className="toggle-group">
                     <button className={`toggle-option ${phase === 'thoughts' ? 'active' : ''}`} onClick={() => setPhase('thoughts')}>💭 Your Thoughts</button>
+                    <button className={`toggle-option ${phase === 'manual' ? 'active' : ''}`} onClick={() => setPhase('manual')}>👤 Manual XI</button>
                     <button className={`toggle-option ${phase === 'team' ? 'active' : ''}`} onClick={() => setPhase('team')} disabled={!generatedData}>⚡ AI Team</button>
                 </div>
             </div>
+
+            {/* Lineups Info */}
+            {squad && (
+                <div className="lineups-banner animate-fade-in-up">
+                    <span className="badge badge-green">📢 Lineups Out! Official squad data fetched.</span>
+                </div>
+            )}
 
             {/* Your Match Thoughts Phase */}
             {phase === 'thoughts' && (
@@ -182,6 +219,71 @@ export default function MatchDetail() {
                 </div>
             )}
 
+            {/* Manual Selection Phase */}
+            {phase === 'manual' && (
+                <div className="manual-section animate-fade-in-up">
+                    <div className="glass-card-static">
+                        <div className="team-header-row">
+                            <h3 className="section-title">👤 Build Your Manual XI</h3>
+                            <span className={`badge ${manualSelection.length === 11 ? 'badge-green' : 'badge-purple'}`}>
+                                {manualSelection.length}/11 Selected
+                            </span>
+                        </div>
+                        <p className="thoughts-desc">Pick your tactical players manually from the official squads.</p>
+
+                        <div className="player-selection-scroller">
+                            <div className="player-team-section">
+                                <h4 className="player-team-label">{match.team1.logo} {match.team1.short} Squad</h4>
+                                <div className="manual-grid">
+                                    {(squad || allPlayers).filter(p => p.team.includes(match.team1.short) || p.team === match.team1.name).map(p => (
+                                        <div key={p.id} className={`player-card glass-card ${manualSelection.find(s => s.id === p.id) ? 'selected' : ''}`} onClick={() => toggleManualPlayer(p)}>
+                                            <div className="pc-top">
+                                                <div className="pc-info">
+                                                    <span className="pc-emoji">{p.img || '👤'}</span>
+                                                    <div>
+                                                        <div className="pc-name">{p.name}</div>
+                                                        <div className="pc-role">{p.role} • {p.credits || 9} Cr</div>
+                                                    </div>
+                                                </div>
+                                                <div className="selection-indicator">
+                                                    {manualSelection.find(s => s.id === p.id) ? '✅' : '➕'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="player-team-section" style={{ marginTop: 'var(--space-lg)' }}>
+                                <h4 className="player-team-label">{match.team2.logo} {match.team2.short} Squad</h4>
+                                <div className="manual-grid">
+                                    {(squad || allPlayers).filter(p => p.team.includes(match.team2.short) || p.team === match.team2.name).map(p => (
+                                        <div key={p.id} className={`player-card glass-card ${manualSelection.find(s => s.id === p.id) ? 'selected' : ''}`} onClick={() => toggleManualPlayer(p)}>
+                                            <div className="pc-top">
+                                                <div className="pc-info">
+                                                    <span className="pc-emoji">{p.img || '👤'}</span>
+                                                    <div>
+                                                        <div className="pc-name">{p.name}</div>
+                                                        <div className="pc-role">{p.role} • {p.credits || 9} Cr</div>
+                                                    </div>
+                                                </div>
+                                                <div className="selection-indicator">
+                                                    {manualSelection.find(s => s.id === p.id) ? '✅' : '➕'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <button className="btn btn-primary btn-lg w-full" style={{ marginTop: 'var(--space-md)' }} disabled={manualSelection.length !== 11} onClick={() => saveTeam('Manual')}>
+                            💾 Save Manual Team
+                        </button>
+                    </div>
+                </div>
+            )}
+
             {/* AI Team Phase */}
             {phase === 'team' && generatedData && (
                 <div className="team-section animate-fade-in-up">
@@ -217,6 +319,7 @@ export default function MatchDetail() {
                                             <div>
                                                 <div className="pc-name">{p.name}</div>
                                                 <div className="pc-role">{p.role} • {p.team} • {p.credits} Cr</div>
+                                                <div className="pc-ml-score">⚡ ML Efficiency: <span className="text-gradient">{(p.mlScore || 0)}</span></div>
                                             </div>
                                         </div>
                                         <button className={`lock-btn ${lockedPlayers.includes(p.id) ? 'locked' : ''}`} onClick={() => toggleLock(p.id)} title={lockedPlayers.includes(p.id) ? 'Unlock' : 'Lock'}>

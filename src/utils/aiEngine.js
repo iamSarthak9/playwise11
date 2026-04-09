@@ -1,105 +1,7 @@
 // AI Engine — Simulated team generation with explainability
 
 import { getPlayersForMatch } from '../data/players';
-
-const tags = {
-    HIGH_FORM: { label: 'High Recent Form', color: 'cyan', icon: '🔥' },
-    USER_PICK: { label: 'Your Pick', color: 'purple', icon: '👤' },
-    DIFFERENTIAL: { label: 'Differential', color: 'coral', icon: '💎' },
-    PITCH_FAV: { label: 'Favorable Pitch', color: 'green', icon: '🏟️' },
-    VALUE_PICK: { label: 'Value Pick', color: 'amber', icon: '💰' },
-    SAFE_PICK: { label: 'Safe Choice', color: 'cyan', icon: '🛡️' },
-};
-
-function scorePlayer(player, userThoughts) {
-    let score = 0;
-    let playerTags = [];
-
-    // Base score from credits
-    score += player.credits * 5;
-
-    // Recent form
-    if (player.stats.recentForm === 'High') {
-        score += 25;
-        playerTags.push(tags.HIGH_FORM);
-    } else if (player.stats.recentForm === 'Medium') {
-        score += 10;
-    } else {
-        score -= 5;
-    }
-
-    // Stats-based scoring
-    if (player.stats.avg) score += player.stats.avg * 0.5;
-    if (player.stats.sr) score += (player.stats.sr - 100) * 0.3;
-    if (player.stats.wickets) score += player.stats.wickets * 0.8;
-    if (player.stats.goals) score += player.stats.goals * 2;
-    if (player.stats.assists) score += player.stats.assists * 1.5;
-    if (player.stats.cleanSheets) score += player.stats.cleanSheets * 1.2;
-
-    // User-selected players get a boost
-    if (userThoughts?.selectedPlayers?.includes(player.id)) {
-        score += 15 * (userThoughts.confidence / 100);
-        playerTags.push(tags.USER_PICK);
-    }
-
-    // Differential (lower ownership projected)
-    if (player.credits <= 8 && player.stats.recentForm !== 'Low') {
-        score += 8;
-        playerTags.push(tags.DIFFERENTIAL);
-    }
-
-    // Value pick
-    if (player.credits <= 7.5 && player.stats.recentForm !== 'Low') {
-        playerTags.push(tags.VALUE_PICK);
-    }
-
-    // Pitch favorability (for cricket bowlers on spin-friendly pitches etc.)
-    if (userThoughts?.pitchRead) {
-        const pitch = userThoughts.pitchRead.toLowerCase();
-        if ((pitch.includes('spin') && (player.role === 'BOWL' || player.role === 'ALL')) ||
-            (pitch.includes('batting') && (player.role === 'BAT' || player.role === 'WK')) ||
-            (pitch.includes('pace') && player.role === 'BOWL')) {
-            score += 10;
-            playerTags.push(tags.PITCH_FAV);
-        }
-    }
-
-    // High matches = safe pick
-    if (player.stats.matches >= 40) {
-        playerTags.push(tags.SAFE_PICK);
-    }
-
-    return { ...player, aiScore: score, tags: playerTags };
-}
-
-function generateTradeoffs(selectedTeam, userThoughts, allPlayers) {
-    const tradeoffs = [];
-    if (!userThoughts?.selectedPlayers) return tradeoffs;
-
-    const selectedIds = selectedTeam.map(p => p.id);
-    const userPicks = userThoughts.selectedPlayers;
-
-    userPicks.forEach(pickId => {
-        if (!selectedIds.includes(pickId)) {
-            const userPlayer = allPlayers.find(p => p.id === pickId);
-            if (userPlayer) {
-                const replacement = selectedTeam.find(p => p.role === userPlayer.role && !userPicks.includes(p.id));
-                if (replacement) {
-                    tradeoffs.push({
-                        userPick: userPlayer,
-                        aiPick: replacement,
-                        reason: `You picked ${userPlayer.name}, but data suggests ${replacement.name} due to ${replacement.stats.recentForm === 'High' ? 'superior recent form' :
-                                replacement.credits > userPlayer.credits ? 'higher impact potential' :
-                                    'better overall stats this season'
-                            }. ${userPlayer.stats.recentForm === 'Low' ? `${userPlayer.name} has been in poor form recently.` : `${userPlayer.name} is still a viable pick if your gut says so!`}`
-                    });
-                }
-            }
-        }
-    });
-
-    return tradeoffs;
-}
+import { calculateMLScore, findOptimalXI } from '../services/mlEngine';
 
 export function generateTeam(matchId, userThoughts = {}) {
     const allPlayers = getPlayersForMatch(matchId);
@@ -107,64 +9,39 @@ export function generateTeam(matchId, userThoughts = {}) {
 
     const sport = matchId.startsWith('c') ? 'cricket' : 'football';
 
-    // Score all players
-    const scoredPlayers = allPlayers.map(p => scorePlayer(p, userThoughts));
+    // Use ML Engine to find the optimal 11
+    const team = findOptimalXI(allPlayers, sport, userThoughts);
 
-    // Sort by AI score
-    scoredPlayers.sort((a, b) => b.aiScore - a.aiScore);
+    // Remaining players become bench
+    const teamIds = new Set(team.map(p => p.id));
+    const bench = allPlayers
+        .filter(p => !teamIds.has(p.id))
+        .map(p => ({ ...p, mlScore: calculateMLScore(p, sport, userThoughts) }))
+        .sort((a, b) => b.mlScore - a.mlScore)
+        .slice(0, 5);
 
-    // Select team (11 for cricket, 11 for football)
-    const teamSize = 11;
-    let team = [];
-    let bench = [];
-
-    if (sport === 'cricket') {
-        // Ensure role balance: min 1 WK, 3 BAT, 1 ALL, 3 BOWL
-        const byRole = { WK: [], BAT: [], ALL: [], BOWL: [] };
-        scoredPlayers.forEach(p => {
-            if (byRole[p.role]) byRole[p.role].push(p);
-        });
-
-        // Pick minimums
-        team.push(...byRole.WK.slice(0, 1));
-        team.push(...byRole.BAT.slice(0, 3));
-        team.push(...byRole.ALL.slice(0, 1));
-        team.push(...byRole.BOWL.slice(0, 3));
-
-        // Fill remaining spots
-        const remaining = scoredPlayers.filter(p => !team.find(t => t.id === p.id));
-        while (team.length < teamSize && remaining.length) {
-            team.push(remaining.shift());
-        }
-
-        bench = remaining.slice(0, 5);
-    } else {
-        // Football: min 1 GK, 3 DEF, 3 MID, 1 FWD
-        const byRole = { GK: [], DEF: [], MID: [], FWD: [] };
-        scoredPlayers.forEach(p => {
-            if (byRole[p.role]) byRole[p.role].push(p);
-        });
-
-        team.push(...byRole.GK.slice(0, 1));
-        team.push(...byRole.DEF.slice(0, 3));
-        team.push(...byRole.MID.slice(0, 3));
-        team.push(...byRole.FWD.slice(0, 1));
-
-        const remaining = scoredPlayers.filter(p => !team.find(t => t.id === p.id));
-        while (team.length < teamSize && remaining.length) {
-            team.push(remaining.shift());
-        }
-
-        bench = remaining.slice(0, 5);
-    }
-
-    // Captain = highest scored, Vice-Captain = second highest
-    team.sort((a, b) => b.aiScore - a.aiScore);
+    // Captain = highest ML score, Vice-Captain = second highest
     const captain = team[0]?.id || null;
     const viceCaptain = team[1]?.id || null;
 
-    // Generate tradeoffs
-    const tradeoffs = generateTradeoffs(team, userThoughts, allPlayers);
+    // Tradeoffs remain manual/simulated for now for high-quality English feedback
+    const tradeoffs = [];
+    if (userThoughts?.selectedPlayers) {
+        const selectedIds = team.map(p => p.id);
+        userThoughts.selectedPlayers.forEach(pickId => {
+            if (!selectedIds.includes(pickId)) {
+                const userPlayer = allPlayers.find(p => p.id === pickId);
+                const replacement = team.find(p => p.role === userPlayer?.role && !userThoughts.selectedPlayers.includes(p.id));
+                if (userPlayer && replacement) {
+                    tradeoffs.push({
+                        userPick: userPlayer,
+                        aiPick: replacement,
+                        reason: `Our ML model prioritizes ${replacement.name} (WEM Score: ${replacement.mlScore}) over ${userPlayer.name} due to better projected efficiency and venue favorability.`
+                    });
+                }
+            }
+        });
+    }
 
     return { team, captain, viceCaptain, tradeoffs, bench };
 }

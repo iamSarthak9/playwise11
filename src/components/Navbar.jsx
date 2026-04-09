@@ -34,7 +34,7 @@ const desktopNavLinks = [
     { to: '/profile', label: 'Profile', icon: '👤' },
 ];
 
-export default function Navbar({ onToggleChat }) {
+export default function Navbar({ onToggleChat, theme, onToggleTheme }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const navigate = useNavigate();
 
@@ -68,6 +68,14 @@ export default function Navbar({ onToggleChat }) {
 
                     {/* Right Actions */}
                     <div className="top-bar-actions">
+                        <button
+                            className="theme-toggle"
+                            onClick={onToggleTheme}
+                            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+                        >
+                            {theme === 'light' ? '🌙' : '☀️'}
+                        </button>
+
                         <button
                             className="ai-bot-btn"
                             onClick={onToggleChat}

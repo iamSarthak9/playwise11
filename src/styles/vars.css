@@ -1,0 +1,103 @@
+/* ---- CSS Variables / Tokens ---- */
+:root {
+    /* Light Theme — Default (GenZ, Fresh, Clean) */
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-card: rgba(255, 255, 255, 0.9);
+    --bg-glass: rgba(255, 255, 255, 0.4);
+    --bg-glass-hover: rgba(255, 255, 255, 0.6);
+    --bg-glass-active: rgba(255, 255, 255, 0.8);
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --text-accent: #16a34a;
+
+    --border-color: rgba(0, 0, 0, 0.08);
+    --border-glow: rgba(74, 222, 128, 0.3);
+    --shadow-glow: 0 8px 32px rgba(74, 222, 128, 0.2);
+
+    /* 🏏 Cricket-inspired palette — warm greens, sunset orange, golden */
+    --accent-primary: #22c55e;
+    --accent-secondary: #f97316;
+    --accent-tertiary: #eab308;
+    --accent-pink: #ec4899;
+    --accent-blue: #3b82f6;
+    --accent-red: #ef4444;
+
+    --gradient-bg: linear-gradient(160deg, #f8fafc 0%, #f1f5f9 100%);
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
+    --shadow-glow-warm: 0 0 24px rgba(251, 146, 60, 0.12);
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 64px;
+
+    /* Typography — Space Grotesk for headings, Inter for body */
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-xs: 0.75rem;
+    --font-sm: 0.875rem;
+    --font-md: 1rem;
+    --font-lg: 1.125rem;
+    --font-xl: 1.25rem;
+    --font-2xl: 1.5rem;
+    --font-3xl: 2rem;
+    --font-4xl: 2.5rem;
+
+    /* Border Radius — rounder = more playful */
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-full: 9999px;
+
+    /* Z-index */
+    --z-navbar: 100;
+    --z-chatbot: 200;
+    --z-modal: 300;
+    --z-overlay: 250;
+
+    --transition-fast: 150ms ease;
+    --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --navbar-height: 64px;
+    --bottom-nav-height: 72px;
+    --max-width: 1200px;
+    --content-padding: var(--space-md);
+}
+
+[data-theme='dark'] {
+    /* Dark Theme — Sleek & Premium */
+    --bg-primary: #0f1119;
+    --bg-secondary: #181b25;
+    --bg-card: rgba(24, 27, 37, 0.75);
+    --bg-glass: rgba(255, 255, 255, 0.04);
+    --bg-glass-hover: rgba(255, 255, 255, 0.07);
+    --bg-glass-active: rgba(255, 255, 255, 0.10);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --text-accent: #4ade80;
+
+    --border-color: rgba(255, 255, 255, 0.06);
+    --border-glow: rgba(74, 222, 128, 0.25);
+    --shadow-glow: 0 0 24px rgba(74, 222, 128, 0.12);
+
+    --accent-primary: #4ade80;
+    --accent-secondary: #fb923c;
+    --accent-tertiary: #facc15;
+
+    --gradient-bg: linear-gradient(160deg, #0f1119 0%, #1a1625 40%, #151a12 100%);
+}
